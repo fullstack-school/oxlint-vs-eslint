@@ -11,6 +11,7 @@ const eslint = new Set(
       .map((m) => `${rel(f.filePath)}:${m.line}:${m.column}`),
   ),
 );
+const fatal = es.flatMap((f) => f.messages.filter((m) => m.fatal)).length;
 const oxlint = (out) => {
   const hits = out.diagnostics.filter((d) => d.code.includes('no-floating-promises'));
   return {
@@ -19,11 +20,11 @@ const oxlint = (out) => {
   };
 };
 const missing = (a, b) => [...a].filter((x) => !b.has(x)).length;
-console.log(`ESLint                       ${eslint.size} floating promises`);
-for (const [name, out] of [['Oxlint, tsconfig as it is', asIs], ['Oxlint, baseUrl deleted', fixed]]) {
+const row = (name, ...cells) => console.log(name.padEnd(24) + cells.map((c) => String(c).padStart(8)).join(''));
+// found: floating promises. missed and extra: compared with ESLint, by file, line and column.
+row('', 'found', 'missed', 'extra', 'errors');
+row('ESLint', eslint.size, '-', '-', fatal);
+for (const [name, out] of [['Oxlint', asIs], ['Oxlint, baseUrl deleted', fixed]]) {
   const o = oxlint(out);
-  console.log(
-    `${name.padEnd(29)}${o.set.size} floating promises, ${o.all - o.set.size} other error; ` +
-      `misses ${missing(eslint, o.set)} of ESLint's, adds ${missing(o.set, eslint)}`,
-  );
+  row(name, o.set.size, missing(eslint, o.set), missing(o.set, eslint), o.all - o.set.size);
 }
