@@ -23,7 +23,7 @@ impossible-range   -, exit 0        -, exit 0         -, exit 0                 
 
 - With type-aware rules on, Oxlint reports the same seven bugs as ESLint, on the same lines. With them off it reports one, and the other six runs exit 0.
 - On [Excalidraw](https://github.com/excalidraw/excalidraw), ESLint finds 111 floating promises and Oxlint 54. The difference is one line, `baseUrl` in `tsconfig.json`: delete it and Oxlint finds the same 111.
-- Claude Code turned type-aware rules on in three of three runs when asked to move from ESLint, and in none of three when asked to add Oxlint.
+- Claude Code turned type-aware rules on in three of three runs when asked to move from ESLint, and in none of three when asked to add Oxlint. Asked for "type-aware rules on", its three setups caught 4, 8 and 8 of the bugs.
 
 The full story is in the article: [Oxlint vs ESLint: the same bugs, until Oxlint goes quiet](https://fullstack.school/oxlint-vs-eslint/).
 
