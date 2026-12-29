@@ -1,0 +1,38 @@
+# The article's numbers: Excalidraw by both linters, then the API's lint times, on one runner.
+name: measure
+on:
+  push:
+    branches: [main]
+    paths: [excalidraw/**, src/time.ts, .github/workflows/measure.yml]
+  workflow_dispatch:
+jobs:
+  excalidraw:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Get Excalidraw
+        run: ./excalidraw/compare.sh setup
+      - name: Oxlint
+        run: ./excalidraw/compare.sh oxlint
+      - name: Oxlint, baseUrl deleted
+        run: ./excalidraw/compare.sh oxlint-fixed
+      - name: ESLint
+        run: ./excalidraw/compare.sh eslint
+      - name: Compare
+        run: ./excalidraw/compare.sh count
+  api:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: node src/time.ts
+      - run: node src/score.ts
+      - run: node src/api-tests.ts
+      - run: node -v && lscpu | grep 'Model name'

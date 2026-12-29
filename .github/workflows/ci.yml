@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    permissions:
+      contents: read
+      issues: write
+    uses: fullstack-school/example-kit/.github/workflows/check.yml@v1
+  # #region lint
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npx oxlint --format github
+  # #endregion lint
